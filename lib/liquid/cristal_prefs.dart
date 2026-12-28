@@ -26,7 +26,6 @@ class CristalPrefs extends ChangeNotifier {
   void setTint(int v) {
     tint = v;
     _store?.setInt('cristal_tint', v);
-    tint = store.getInt('cristal_tint') ?? 0;
     notifyListeners();
   }
 
@@ -58,6 +57,7 @@ class CristalPrefs extends ChangeNotifier {
     marginY = store.getInt('cristal_margin_y') ?? 3;
     bigClock = store.getBool('cristal_big_clock') ?? true;
     clockSize = store.getInt('cristal_clock_size') ?? 1;
+    tint = store.getInt('cristal_tint') ?? 0;
     notifyListeners();
   }
 
