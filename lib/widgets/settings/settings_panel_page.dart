@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/liquid/updates.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/settings/accessibility_page.dart';
 import 'package:flauncher/widgets/settings/applications_panel_page.dart';
@@ -89,6 +90,11 @@ class SettingsPanelPage extends StatelessWidget {
                   ),
                 ),
                 const Divider(),
+                FocusableSettingsTile(
+                  leading: const Icon(Icons.system_update),
+                  title: Text('Buscar actualizaciones', style: Theme.of(context).textTheme.bodyMedium),
+                  onPressed: () => checkForUpdate(context, manual: true),
+                ),
                 FocusableSettingsTile(
                   leading: const Icon(Icons.settings_outlined),
                   title: Text(localizations.systemSettings, style: Theme.of(context).textTheme.bodyMedium),

@@ -147,6 +147,7 @@ public class MainActivity extends FlutterActivity {
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
         super.configureFlutterEngine(flutterEngine);
+        Updater.register(this, flutterEngine.getDartExecutor().getBinaryMessenger());
 
         BinaryMessenger messenger = flutterEngine.getDartExecutor().getBinaryMessenger();
 

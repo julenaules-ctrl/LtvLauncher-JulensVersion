@@ -20,6 +20,8 @@
 import 'package:flauncher/actions.dart';
 import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/liquid/depth_wallpaper.dart';
+import 'package:flauncher/liquid/updates.dart';
+import 'dart:async';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
@@ -45,6 +47,28 @@ class FLauncher extends StatefulWidget {
 
 class _FLauncherState extends State<FLauncher> {
   final GlobalKey<FocusAwareAppBarState> _appBarKey = GlobalKey();
+
+  Timer? _updateDelay;
+  Timer? _updateTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Al abrir (dando tiempo a la red) y despues cada 6 horas.
+    _updateDelay = Timer(const Duration(seconds: 20), _checkUpdates);
+    _updateTimer = Timer.periodic(const Duration(hours: 6), (_) => _checkUpdates());
+  }
+
+  void _checkUpdates() {
+    if (mounted) checkForUpdate(context);
+  }
+
+  @override
+  void dispose() {
+    _updateDelay?.cancel();
+    _updateTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Actions(
