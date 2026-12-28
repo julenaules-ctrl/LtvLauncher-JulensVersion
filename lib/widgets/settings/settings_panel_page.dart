@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/widgets/settings/cristal_page.dart';
 import 'package:flauncher/liquid/updates.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/settings/accessibility_page.dart';
@@ -55,6 +56,11 @@ class SettingsPanelPage extends StatelessWidget {
                   leading: const Icon(Icons.apps),
                   title: Text(localizations.applications, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(ApplicationsPanelPage.routeName),
+                ),
+                FocusableSettingsTile(
+                  leading: const Icon(Icons.aspect_ratio),
+                  title: Text('Pantalla y reloj', style: Theme.of(context).textTheme.bodyMedium),
+                  onPressed: () => Navigator.of(context).pushNamed(CristalPage.routeName),
                 ),
                 FocusableSettingsTile(
                   leading: const Icon(Icons.auto_awesome_mosaic_outlined),

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fondo de Cristal</title>
+<style>
+body{margin:0;padding:16px;font:16px system-ui,sans-serif;background:#111428;color:#fff}
+canvas{width:100%;border-radius:14px;background:#222}
+label{display:block;margin:16px 0 6px}
+input[type=range]{width:100%}
+button{width:100%;margin-top:18px;padding:15px;border:0;border-radius:14px;background:#7c6cf0;color:#fff;font-size:17px}
+button:disabled{opacity:.4}
+#estado{min-height:44px}
+</style></head><body>
+<h2>Fondo de Cristal</h2>
+<label>1. Elige una foto</label><input type="file" id="foto" accept="image/*">
+<label>Encuadre</label><input type="range" id="pos" min="0" max="100" value="50">
+<canvas id="vista" width="960" height="540"></canvas>
+<label><input type="checkbox" id="auto" checked> Recortar el sujeto para la profundidad</label>
+<label>O sube tu propio recorte PNG (mismo encuadre que la foto)</label><input type="file" id="propio" accept="image/png">
+<p id="estado">La primera vez el recorte descarga unos archivos y puede tardar.</p>
+<button id="enviar" disabled>Enviar a la tele</button>
+<script>
+const $=id=>document.getElementById(id);
+const W=1920,H=1080,base=document.createElement('canvas');base.width=W;base.height=H;
+let img=null,recorte=null,turno=0,espera=null;
+const carga=blob=>new Promise((ok,mal)=>{const i=new Image();i.onload=()=>{URL.revokeObjectURL(i.src);ok(i)};i.onerror=mal;i.src=URL.createObjectURL(blob)});
+const aBlob=(c,tipo,q)=>new Promise(ok=>c.toBlob(ok,tipo,q));
+function cubre(ctx,i,p){const s=Math.max(W/i.width,H/i.height),w=i.width*s,h=i.height*s;ctx.drawImage(i,(W-w)*p,(H-h)*p,w,h)}
+function pinta(){
+  const c=$('vista').getContext('2d');c.setTransform(.5,0,0,.5,0,0);c.drawImage(base,0,0);
+  c.font='700 430px system-ui,sans-serif';c.textAlign='center';c.textBaseline='top';c.fillStyle='rgba(255,255,255,.75)';c.fillText('21:47',W/2,90);
+  if(recorte)c.drawImage(recorte,0,0,W,H);
+}
+async function prepara(){
+  const mio=++turno;recorte=null;$('enviar').disabled=true;
+  if(!img)return;
+  const b=base.getContext('2d');b.clearRect(0,0,W,H);cubre(b,img,$('pos').value/100);pinta();
+  try{
+    const propio=$('propio').files[0];
+    if(propio){
+      const p=await carga(propio),c=document.createElement('canvas');c.width=W;c.height=H;cubre(c.getContext('2d'),p,$('pos').value/100);
+      if(mio!==turno)return;recorte=c;$('estado').textContent='Usando tu recorte.';
+    }else if($('auto').checked){
+      $('estado').textContent='Recortando en tu móvil, espera...';
+      const lib=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
+      const png=await lib.removeBackground(await aBlob(base,'image/jpeg',.92));
+      const r=await carga(png);
+      if(mio!==turno)return;recorte=r;$('estado').textContent='Recorte listo. Revisa la vista previa.';
+    }else $('estado').textContent='Sin profundidad.';
+  }catch(e){
+    if(mio!==turno)return;$('estado').textContent='No se pudo recortar. Puedes enviar la foto sin profundidad o subir tu PNG.';
+  }
+  pinta();$('enviar').disabled=false;
+}
+$('foto').onchange=async e=>{if(!e.target.files[0])return;try{img=await carga(e.target.files[0]);prepara()}catch(x){$('estado').textContent='No puedo abrir esa imagen.'}};
+$('pos').oninput=()=>{clearTimeout(espera);$('enviar').disabled=true;espera=setTimeout(prepara,500)};
+$('auto').onchange=$('propio').onchange=prepara;
+$('enviar').onclick=async()=>{
+  $('enviar').disabled=true;$('estado').textContent='Enviando...';
+  try{
+    const foto=await aBlob(base,'image/jpeg',.9);
+    let png=null;
+    if(recorte){const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(recorte,0,0,W,H);png=await aBlob(c,'image/png')}
+    const r=await fetch(location.pathname,{method:'POST',headers:{'x-photo-length':String(foto.size)},body:new Blob(png?[foto,png]:[foto])});
+    if(!r.ok)throw 0;
+    $('estado').textContent='¡Enviada! Mira la tele.';
+  }catch(e){$('estado').textContent='No se pudo enviar. Deja abierta la ventana del código en la tele.'}
+  $('enviar').disabled=false;
+};
+</script></body></html>

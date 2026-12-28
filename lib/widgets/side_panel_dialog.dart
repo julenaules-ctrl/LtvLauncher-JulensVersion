@@ -1,3 +1,4 @@
+import 'package:flauncher/liquid/cristal_prefs.dart';
 import 'package:flauncher/liquid/liquid_glass.dart';
 import 'package:flauncher/actions.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +21,11 @@ class SidePanelDialog extends StatelessWidget {
       left: isRightSide ? const Radius.circular(24) : Radius.zero,
     );
 
-    return Align(
+    return ListenableBuilder(
+      listenable: CristalPrefs.instance,
+      builder: (context, panel) =>
+          Padding(padding: CristalPrefs.instance.insets(MediaQuery.sizeOf(context)), child: panel),
+      child: Align(
       alignment: isRightSide ? Alignment.centerRight : Alignment.centerLeft,
       child: Material(
         color: Colors.transparent,
@@ -47,6 +52,7 @@ class SidePanelDialog extends StatelessWidget {
           ),
           ),
         ),
+      ),
       ),
     );
   }

@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:flauncher/liquid/upload_page.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
@@ -37,10 +38,20 @@ class WallpaperPanelPage extends StatelessWidget {
         children: [
           Text(localizations.wallpaper, style: Theme.of(context).textTheme.titleLarge),
           Divider(),
+          FocusableSettingsTile(
+            autofocus: true,
+            leading: const Icon(Icons.phone_android),
+            title: Text('Subir desde el movil', style: Theme.of(context).textTheme.bodyMedium),
+            onPressed: () => showDialog(context: context, builder: (_) => const UploadDialog()),
+          ),
+          FocusableSettingsTile(
+            leading: const Icon(Icons.landscape),
+            title: Text('Paisaje de Cristal', style: Theme.of(context).textTheme.bodyMedium),
+            onPressed: () => context.read<WallpaperService>().useCristal(),
+          ),
           Consumer<SettingsService>(
             builder: (_, settings, __) {
               return RoundedSwitchListTile(
-                autofocus: true,
                 title: Text(localizations.timeBasedWallpaper),
                 secondary: Icon(Icons.access_time),
                 value: settings.timeBasedWallpaperEnabled,
@@ -69,7 +80,6 @@ class WallpaperPanelPage extends StatelessWidget {
                 return Column(
                   children: [
                     FocusableSettingsTile(
-                      autofocus: true,
                       leading: Icon(Icons.gradient),
                       title: Text(localizations.gradient, style: Theme.of(context).textTheme.bodyMedium),
                       onPressed: () => Navigator.of(context).pushNamed(GradientPanelPage.routeName),

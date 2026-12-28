@@ -19,6 +19,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flauncher/liquid/cristal_prefs.dart';
 import 'package:flauncher/database.dart';
 import 'package:flauncher/flauncher_channel.dart';
 import 'package:flauncher/whats_new.dart';
@@ -99,6 +100,7 @@ Future<void> main() async {
   };
 
   final sharedPreferences = await SharedPreferences.getInstance();
+  await CristalPrefs.instance.load();
   final whatsNew = await pendingWhatsNew(sharedPreferences);
   final fLauncherChannel = FLauncherChannel();
   final fLauncherDatabase = FLauncherDatabase(connect());

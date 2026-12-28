@@ -32,6 +32,8 @@ class WallpaperService extends ChangeNotifier {
   final SettingsService _settingsService;
 
   late File _wallpaperFile;
+  late File _subjectFile;
+  ImageProvider? _subject;
   late File _wallpaperDayFile;
   late File _wallpaperNightFile;
   Timer? _timer;
@@ -44,6 +46,10 @@ class WallpaperService extends ChangeNotifier {
 
   ImageProvider?  get wallpaper     => _wallpaper;
   int             get version       => _version;
+  ImageProvider?  get subject       => _subject;
+
+  /// Sin degradado elegido se muestra el paisaje de Cristal.
+  bool get isCristal => _settingsService.gradientUuid == null || _settingsService.gradientUuid == 'cristal';
 
   FLauncherGradient get gradient => FLauncherGradients.all.firstWhere(
         (gradient) => gradient.uuid == _settingsService.gradientUuid,
@@ -78,6 +84,7 @@ class WallpaperService extends ChangeNotifier {
   Future<void> _init() async {
     final directory = await getApplicationDocumentsDirectory();
     _wallpaperFile = File("${directory.path}/wallpaper");
+    _subjectFile = File("${directory.path}/wallpaper_subject");
     _wallpaperDayFile = File("${directory.path}/wallpaper_day");
     _wallpaperNightFile = File("${directory.path}/wallpaper_night");
 
@@ -144,6 +151,7 @@ class WallpaperService extends ChangeNotifier {
       if (_wallpaperPath != newFile?.path || force) {
         _wallpaperPath = newFile?.path;
         _wallpaper = newFile == null ? null : _sizedImage(newFile);
+        _subject = newFile?.path == _wallpaperFile.path && _subjectFile.existsSync() ? _sizedImage(_subjectFile) : null;
         notifyListeners();
       }
     }
@@ -151,6 +159,46 @@ class WallpaperService extends ChangeNotifier {
 
   Future<void> pickWallpaper() async {
     await _pickAndSave(_wallpaperFile);
+  }
+
+  /// Fondo enviado desde el movil, con su recorte opcional.
+  Future<void> saveUpload(List<int> photo, List<int>? subject) async {
+    await _wallpaperFile.writeAsBytes(photo);
+    if (subject != null) {
+      await _subjectFile.writeAsBytes(subject);
+    } else {
+      await _deleteSubject();
+    }
+    await _evict(_wallpaperFile);
+    await _evict(_subjectFile);
+    if (_settingsService.timeBasedWallpaperEnabled) {
+      await _settingsService.setTimeBasedWallpaperEnabled(false);
+    }
+    _version++;
+    await _updateWallpaper(force: true);
+  }
+
+  Future<void> useCristal() async {
+    await _removePhotos();
+    await _settingsService.setGradientUuid('cristal');
+    await _updateWallpaper(force: true);
+  }
+
+  Future<void> _evict(File file) async {
+    await FileImage(file).evict();
+    await _sizedImage(file).evict();
+  }
+
+  Future<void> _deleteSubject() async {
+    if (await _subjectFile.exists()) await _subjectFile.delete();
+  }
+
+  Future<void> _removePhotos() async {
+    if (await _wallpaperFile.exists()) await _wallpaperFile.delete();
+    await _deleteSubject();
+    if (_settingsService.timeBasedWallpaperEnabled) {
+      await _settingsService.setTimeBasedWallpaperEnabled(false);
+    }
   }
 
   Future<void> pickWallpaperDay() async {
@@ -173,6 +221,8 @@ class WallpaperService extends ChangeNotifier {
       final readStream = pickedFile.openRead();
       final writeStream = targetFile.openWrite();
       await readStream.cast<List<int>>().pipe(writeStream);
+      // El recorte pertenece a la foto anterior.
+      if (targetFile.path == _wallpaperFile.path) await _deleteSubject();
 
       // Evict from cache to ensure UI updates
       await FileImage(targetFile).evict();
@@ -187,6 +237,7 @@ class WallpaperService extends ChangeNotifier {
     if (await _wallpaperFile.exists()) {
       await _wallpaperFile.delete();
     }
+    await _deleteSubject();
 
     // Day/night pictures would stay on top of the gradient. Turning the mode off
     // keeps the user's files.

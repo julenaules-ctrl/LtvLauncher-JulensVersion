@@ -17,6 +17,7 @@
  */
 
 
+import 'package:flauncher/liquid/cristal_prefs.dart';
 import 'package:flauncher/actions.dart';
 import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/liquid/depth_wallpaper.dart';
@@ -91,7 +92,11 @@ class _FLauncherState extends State<FLauncher> {
               ),
             ),
           ),
-          Consumer<LauncherState>(
+          ListenableBuilder(
+            listenable: CristalPrefs.instance,
+            builder: (context, child) =>
+                Padding(padding: CristalPrefs.instance.insets(MediaQuery.sizeOf(context)), child: child),
+            child: Consumer<LauncherState>(
             builder: (_, state, child) => Visibility(
               child: child!,
               replacement: const Center(
@@ -143,6 +148,7 @@ class _FLauncherState extends State<FLauncher> {
                 )
               )
             )
+          )
           )
         ]
       )
@@ -220,7 +226,9 @@ class _FLauncherState extends State<FLauncher> {
 
   Widget _wallpaper(BuildContext context, WallpaperService wallpaperService) => DepthWallpaper(
         key: Key("background_${wallpaperService.version}"),
-        custom: wallpaperService.wallpaper,
+        photo: wallpaperService.wallpaper,
+        subject: wallpaperService.subject,
+        gradient: wallpaperService.isCristal ? null : wallpaperService.gradient.gradient,
       );
 
   Widget _emptyState(BuildContext context) {

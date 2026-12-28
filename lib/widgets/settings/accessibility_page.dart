@@ -71,69 +71,15 @@ class _AccessibilityPageState extends State<AccessibilityPage> with WidgetsBindi
           child: SingleChildScrollView(
             child: Column(
               children: [
-                FocusableSettingsTile(
-                  autofocus: true,
-                  leading: Icon(
-                    isDefault ? Icons.check_circle : Icons.cancel,
-                    color: isDefault ? Colors.green : Colors.redAccent,
-                  ),
-                  title: Text(
-                    isDefault
-                        ? localizations.defaultLauncherIsDefault
-                        : localizations.defaultLauncherNotDefault,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  onPressed: _refreshStatus,
-                ),
-                const SizedBox(height: 8),
-                FocusableSettingsTile(
-                  leading: const Icon(Icons.home),
-                  title: Text(
-                    localizations.setAsDefaultLauncher,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  onPressed: () {
-                    FLauncherChannel().openDefaultLauncherSettings();
-                  },
-                ),
-                const SizedBox(height: 16),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                const Padding(
+                  padding: EdgeInsets.all(16),
                   child: Text(
-                    localizations.defaultLauncherDescription,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.white54,
-                        ),
+                    'En Fire TV, el boton Inicio se configura con la app Home on Fire: elige Cristal en "Choose target app".',
                     textAlign: TextAlign.center,
                   ),
                 ),
-                const SizedBox(height: 16),
-                const Divider(),
-                const SizedBox(height: 8),
                 FocusableSettingsTile(
-                  leading: Icon(
-                    _accessibilityEnabled ? Icons.settings_accessibility : Icons.accessibility_new,
-                    color: _accessibilityEnabled ? Colors.green : Colors.orange,
-                  ),
-                  title: Text(
-                    localizations.homeButtonFix,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  trailing: Text(
-                    _accessibilityEnabled ? localizations.enabled : localizations.disabled,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: _accessibilityEnabled ? Colors.green : Colors.orange,
-                        ),
-                  ),
-                  onPressed: () async {
-                    final success = await FLauncherChannel().requestAccessibilityPermission();
-                    if (!success && context.mounted) {
-                      _showAccessibilityPermissionGuide(context);
-                    }
-                  },
-                ),
-                const SizedBox(height: 8),
-                FocusableSettingsTile(
+                  autofocus: true,
                   leading: Icon(
                     Icons.power_settings_new,
                     color: settingsService.startOnBoot ? Colors.green : Colors.white54,
@@ -151,16 +97,6 @@ class _AccessibilityPageState extends State<AccessibilityPage> with WidgetsBindi
                   onPressed: () => settingsService.setStartOnBoot(!settingsService.startOnBoot),
                 ),
                 const SizedBox(height: 16),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(
-                    'If you are using Google TV, enable "Home Button Fix" under Accessibility settings to make the Home button open this launcher.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.white54,
-                        ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
                 const SizedBox(height: 16),
               ],
             ),

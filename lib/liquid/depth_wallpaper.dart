@@ -1,20 +1,24 @@
 /*
- * Cristal - fondo en tres capas: foto, reloj y sujeto recortado.
+ * Cristal - fondo en tres capas: foto, reloj de cristal y sujeto recortado.
  * Licencia GPL-3.0.
  */
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flauncher/liquid/cristal_prefs.dart';
 import 'package:flauncher/liquid/liquid_glass.dart';
 import 'package:flutter/material.dart';
 
-const _backgroundAsset = AssetImage('assets/cristal/fondo.jpg');
-const _subjectAsset = AssetImage('assets/cristal/sujeto.png');
+const _defaultBackground = AssetImage('assets/cristal/fondo.jpg');
+const _defaultSubject = AssetImage('assets/cristal/sujeto.png');
 
 class DepthWallpaper extends StatefulWidget {
-  /// Foto elegida por el usuario. Si es null se usa la incluida, con profundidad.
-  final ImageProvider? custom;
-  const DepthWallpaper({super.key, this.custom});
+  /// Foto del usuario y su recorte. Con [gradient] se usa un degradado.
+  final ImageProvider? photo;
+  final ImageProvider? subject;
+  final Gradient? gradient;
+
+  const DepthWallpaper({super.key, this.photo, this.subject, this.gradient});
 
   @override
   State<DepthWallpaper> createState() => _DepthWallpaperState();
@@ -23,17 +27,28 @@ class DepthWallpaper extends StatefulWidget {
 class _DepthWallpaperState extends State<DepthWallpaper> {
   Size? _screen;
   int _generation = 0;
+  int _clockGeneration = 0;
   Timer? _timer;
   DateTime _now = DateTime.now();
+  ui.FragmentProgram? _clockProgram;
+  ui.FragmentShader? _clockShader;
+  ui.Image? _mask;
+  ui.Image? _back;
 
-  ImageProvider get _background => widget.custom ?? _backgroundAsset;
+  ImageProvider? get _photo => widget.photo ?? (widget.gradient == null ? _defaultBackground : null);
+  ImageProvider? get _subject =>
+      widget.photo != null ? widget.subject : (widget.gradient == null ? _defaultSubject : null);
 
   @override
   void initState() {
     super.initState();
+    CristalPrefs.instance.addListener(_buildClock);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       final now = DateTime.now();
-      if (now.minute != _now.minute) setState(() => _now = now);
+      if (now.minute != _now.minute) {
+        _now = now;
+        _buildClock();
+      }
     });
   }
 
@@ -44,19 +59,35 @@ class _DepthWallpaperState extends State<DepthWallpaper> {
     if (screen != _screen) {
       _screen = screen;
       _buildTextures();
+      _buildClock();
     }
   }
 
   @override
   void didUpdateWidget(DepthWallpaper old) {
     super.didUpdateWidget(old);
-    if (old.custom != widget.custom) _buildTextures();
+    if (old.photo != widget.photo || old.subject != widget.subject || old.gradient != widget.gradient) {
+      _buildTextures();
+    }
   }
 
   @override
   void dispose() {
+    CristalPrefs.instance.removeListener(_buildClock);
     _timer?.cancel();
+    _clockShader?.dispose();
+    _mask?.dispose();
+    _back?.dispose();
     super.dispose();
+  }
+
+  /// Libera una imagen cuando ya no la usa ningun fotograma pendiente.
+  void _disposeLater(List<ui.Image?> images) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final image in images) {
+        image?.dispose();
+      }
+    });
   }
 
   Future<ui.Image> _resolve(ImageProvider provider) {
@@ -77,83 +108,140 @@ class _DepthWallpaperState extends State<DepthWallpaper> {
   Future<void> _buildTextures() async {
     final generation = ++_generation;
     final screen = _screen!;
+    final gradient = widget.gradient;
+    final photo = _photo, cutout = _subject;
     try {
       await Liquid.load();
-      final background = await _resolve(_background);
-      final subject = widget.custom == null ? await _resolve(_subjectAsset) : null;
-      final width = screen.width.round(), height = screen.height.round();
+      final background = photo == null ? null : await _resolve(photo);
+      final subject = cutout == null ? null : await _resolve(cutout);
       final area = Offset.zero & screen;
 
-      Future<ui.Image> render(double blur) {
+      Future<ui.Image> render(double blur, {bool withSubject = true}) {
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder);
         final paint = Paint()..filterQuality = FilterQuality.medium;
         if (blur > 0) {
           canvas.saveLayer(area, Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur, tileMode: TileMode.clamp));
         }
-        for (final image in [background, if (subject != null) subject]) {
+        if (background == null) {
+          canvas.drawRect(area, Paint()..shader = gradient!.createShader(area));
+        }
+        for (final image in [background, if (withSubject) subject]) {
+          if (image == null) continue;
           final source = Size(image.width.toDouble(), image.height.toDouble());
           final fitted = applyBoxFit(BoxFit.cover, source, screen);
           canvas.drawImageRect(image, Alignment.center.inscribe(fitted.source, Offset.zero & source), area, paint);
         }
         if (blur > 0) canvas.restore();
-        return recorder.endRecording().toImage(width, height);
+        return recorder.endRecording().toImage(screen.width.round(), screen.height.round());
       }
 
       final sharp = await render(0);
       final soft = await render(14);
-      background.dispose();
+      final back = await render(4, withSubject: false);
+      background?.dispose();
       subject?.dispose();
-      if (mounted && generation == _generation) {
-        Liquid.textures.value = LiquidTextures(sharp, soft, screen);
+      if (!mounted || generation != _generation) {
+        _disposeLater([sharp, soft, back]);
+        return;
       }
+      final old = Liquid.textures.value;
+      final oldBack = _back;
+      Liquid.textures.value = LiquidTextures(sharp, soft, screen);
+      setState(() => _back = back);
+      _disposeLater([old?.sharp, old?.soft, oldBack]);
     } catch (e) {
       debugPrint('No se pudo preparar el fondo: $e');
     }
   }
 
+  /// Dibuja la forma de las cifras; el sombreador la convierte en cristal.
+  Future<void> _buildClock() async {
+    final screen = _screen;
+    if (screen == null) return;
+    final generation = ++_clockGeneration;
+    try {
+      _clockProgram ??= await ui.FragmentProgram.fromAsset('shaders/clock_glass.frag');
+      final prefs = CristalPrefs.instance;
+      final ratio = MediaQuery.devicePixelRatioOf(context);
+      final text = '${_now.hour}:${_now.minute.toString().padLeft(2, '0')}';
+      final area = Offset.zero & screen;
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)..scale(ratio);
+      canvas.drawRect(area, Paint()..color = const Color(0xFF000000));
+
+      void draw(Paint paint) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: text,
+            style: TextStyle(
+              fontSize: screen.height * const [0.28, 0.40, 0.50][prefs.clockSize],
+              height: 1,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -4,
+              foreground: paint,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        painter.paint(canvas, Offset((screen.width - painter.width) / 2, prefs.insets(screen).top + screen.height * 0.07));
+        painter.dispose();
+      }
+
+      draw(Paint()..color = const Color(0xFFFF0000));
+      draw(Paint()
+        ..color = const Color(0xFF00FF00)
+        ..blendMode = BlendMode.plus
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7));
+      final mask = await recorder.endRecording().toImage((screen.width * ratio).round(), (screen.height * ratio).round());
+      if (!mounted || generation != _clockGeneration) {
+        _disposeLater([mask]);
+        return;
+      }
+      final old = _mask;
+      setState(() {
+        _mask = mask;
+        _clockShader ??= _clockProgram!.fragmentShader();
+      });
+      _disposeLater([old]);
+    } catch (e) {
+      debugPrint('No se pudo dibujar el reloj: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final time = TimeOfDay.fromDateTime(_now);
-    final text = '${time.hour}:${time.minute.toString().padLeft(2, '0')}';
+    final photo = _photo, subject = _subject;
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image(image: _background, fit: BoxFit.cover, gaplessPlayback: true),
-        RepaintBoundary(child: CustomPaint(painter: _ClockPainter(text))),
-        if (widget.custom == null) const Image(image: _subjectAsset, fit: BoxFit.cover),
+        if (photo != null)
+          Image(image: photo, fit: BoxFit.cover, gaplessPlayback: true)
+        else
+          DecoratedBox(decoration: BoxDecoration(gradient: widget.gradient)),
+        if (CristalPrefs.instance.bigClock && _clockShader != null && _mask != null && _back != null)
+          RepaintBoundary(child: CustomPaint(painter: _ClockPainter(_clockShader!, _mask!, _back!))),
+        if (subject != null) Image(image: subject, fit: BoxFit.cover, gaplessPlayback: true),
       ],
     );
   }
 }
 
 class _ClockPainter extends CustomPainter {
-  final String text;
-  _ClockPainter(this.text);
+  final ui.FragmentShader shader;
+  final ui.Image mask, back;
+  _ClockPainter(this.shader, this.mask, this.back);
 
   @override
   void paint(Canvas canvas, Size size) {
-    void draw(Paint paint) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: TextStyle(fontSize: size.height * 0.42, height: 1, fontWeight: FontWeight.w700, letterSpacing: -4, foreground: paint),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      painter.paint(canvas, Offset((size.width - painter.width) / 2, size.height * 0.08));
-      painter.dispose();
-    }
-
-    draw(Paint()
-      ..shader = ui.Gradient.linear(Offset(0, size.height * 0.1), Offset(0, size.height * 0.5),
-          const [Color(0xE6FFFFFF), Color(0x73FFFFFF)]));
-    draw(Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = const Color(0xCCFFFFFF));
+    shader
+      ..setFloat(0, size.width)
+      ..setFloat(1, size.height)
+      ..setImageSampler(0, mask)
+      ..setImageSampler(1, back);
+    canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
   }
 
   @override
-  bool shouldRepaint(_ClockPainter old) => old.text != text;
+  bool shouldRepaint(_ClockPainter old) => old.mask != mask || old.back != back;
 }
