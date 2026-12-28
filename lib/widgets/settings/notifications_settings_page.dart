@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2024 LeanBitLab
@@ -78,7 +79,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> w
                   children: [
                     FocusableSettingsTile(
                       autofocus: true,
-                      leading: const Icon(Icons.notifications_active_outlined),
+                      leading: const Icon(CupertinoIcons.bell_fill),
                       title: Text(localizations.notificationAccess, style: Theme.of(context).textTheme.bodyMedium),
                       trailing: Text(
                         service.hasPermission ? localizations.granted : localizations.permissionRequired,

@@ -2,6 +2,7 @@
  * Cristal - fondo en tres capas: foto, reloj de cristal y sujeto recortado.
  * Licencia GPL-3.0.
  */
+import 'festive.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -184,7 +185,9 @@ class _DepthWallpaperState extends State<DepthWallpaper> {
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        painter.paint(canvas, Offset((screen.width - painter.width) / 2, prefs.insets(screen).top + screen.height * 0.07));
+        final at = Offset((screen.width - painter.width) / 2, prefs.insets(screen).top + screen.height * 0.07);
+        prefs.clockRect = at & painter.size;
+        painter.paint(canvas, at);
         painter.dispose();
       }
 
@@ -230,13 +233,18 @@ class _DepthWallpaperState extends State<DepthWallpaper> {
 class _ClockPainter extends CustomPainter {
   final ui.FragmentShader shader;
   final ui.Image mask, back;
-  _ClockPainter(this.shader, this.mask, this.back);
+  _ClockPainter(this.shader, this.mask, this.back) : super(repaint: CristalPrefs.instance);
 
   @override
   void paint(Canvas canvas, Size size) {
     shader
       ..setFloat(0, size.width)
       ..setFloat(1, size.height)
+      ..setFloat(2, CristalPrefs.instance.tintRaw.red / 255)
+      ..setFloat(3, CristalPrefs.instance.tintRaw.green / 255)
+      ..setFloat(4, CristalPrefs.instance.tintRaw.blue / 255)
+      ..setFloat(5, CristalPrefs.instance.tint == 0 ? 0 : 0.45)
+      ..setFloat(6, snowing ? 1 : 0)
       ..setImageSampler(0, mask)
       ..setImageSampler(1, back);
     canvas.drawRect(Offset.zero & size, Paint()..shader = shader);

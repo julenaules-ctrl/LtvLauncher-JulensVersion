@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flauncher/providers/notifications_service.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/backup_service.dart';
@@ -169,7 +170,7 @@ class BackupRestorePage extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final entry = entries[index];
                     return FocusableSettingsTile(
-                      leading: const Icon(Icons.settings_backup_restore),
+                      leading: const Icon(CupertinoIcons.arrow_counterclockwise),
                       title: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

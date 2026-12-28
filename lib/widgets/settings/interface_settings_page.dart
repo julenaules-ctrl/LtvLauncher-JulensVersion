@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2024 LeanBitLab
@@ -46,37 +47,37 @@ class InterfaceSettingsPage extends StatelessWidget {
               children: [
                 FocusableSettingsTile(
                   autofocus: true,
-                  leading: const Icon(Icons.category),
+                  leading: const Icon(CupertinoIcons.square_stack_3d_up),
                   title: Text(localizations.launcherSections, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(LauncherSectionsPanelPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.play_circle_outline),
+                  leading: const Icon(CupertinoIcons.play_circle),
                   title: Text(localizations.continueWatching, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(ContinueWatchingSettingsPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.crop_square),
+                  leading: const Icon(CupertinoIcons.square),
                   title: Text(localizations.themes, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(ThemesPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.palette_outlined),
+                  leading: const Icon(CupertinoIcons.paintbrush),
                   title: Text(localizations.accentColor, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(AccentColorPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.wallpaper_outlined),
+                  leading: const Icon(CupertinoIcons.photo_on_rectangle),
                   title: Text(localizations.wallpaper, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(WallpaperPanelPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.tips_and_updates),
+                  leading: const Icon(CupertinoIcons.lightbulb),
                   title: Text(localizations.statusBar, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(StatusBarPanelPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.animation),
+                  leading: const Icon(CupertinoIcons.wand_stars),
                   title: Text(localizations.miscellaneous, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(MiscPanelPage.routeName),
                 ),

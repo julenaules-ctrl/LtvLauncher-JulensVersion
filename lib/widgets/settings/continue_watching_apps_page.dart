@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2026 LeanBitLab
@@ -133,7 +134,7 @@ class ContinueWatchingAppsPage extends StatelessWidget {
                               ),
                             );
                           }
-                          return const Icon(Icons.tv, size: 32);
+                          return const Icon(CupertinoIcons.tv, size: 32);
                         },
                       ),
                       title: Column(
@@ -177,7 +178,7 @@ class ContinueWatchingAppsPage extends StatelessWidget {
                       },
                     )),
                 ...unknownBlockedPkg.map((pkg) => FocusableSettingsTile(
-                      leading: const Icon(Icons.tv, size: 32),
+                      leading: const Icon(CupertinoIcons.tv, size: 32),
                       title: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
@@ -270,7 +271,7 @@ class ContinueWatchingAppsPage extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.info_outline, color: Colors.white60, size: 24),
+                        const Icon(CupertinoIcons.info_circle, color: Colors.white60, size: 24),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
@@ -330,7 +331,7 @@ class ContinueWatchingAppsPage extends StatelessWidget {
                             ),
                           );
                         }
-                        return const Icon(Icons.tv, size: 32);
+                        return const Icon(CupertinoIcons.tv, size: 32);
                       },
                     ),
                   );
@@ -405,7 +406,7 @@ class ContinueWatchingAppsPage extends StatelessWidget {
                           ),
                         );
                       }
-                      return const Icon(Icons.tv, size: 32);
+                      return const Icon(CupertinoIcons.tv, size: 32);
                     },
                   ),
                 );

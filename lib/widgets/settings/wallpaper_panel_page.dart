@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2021  Étienne Fesser
@@ -40,12 +41,12 @@ class WallpaperPanelPage extends StatelessWidget {
           Divider(),
           FocusableSettingsTile(
             autofocus: true,
-            leading: const Icon(Icons.phone_android),
+            leading: const Icon(CupertinoIcons.device_phone_portrait),
             title: Text('Subir desde el movil', style: Theme.of(context).textTheme.bodyMedium),
             onPressed: () => showDialog(context: context, builder: (_) => const UploadDialog()),
           ),
           FocusableSettingsTile(
-            leading: const Icon(Icons.landscape),
+            leading: const Icon(CupertinoIcons.photo),
             title: Text('Paisaje de Cristal', style: Theme.of(context).textTheme.bodyMedium),
             onPressed: () => context.read<WallpaperService>().useCristal(),
           ),
@@ -53,7 +54,7 @@ class WallpaperPanelPage extends StatelessWidget {
             builder: (_, settings, __) {
               return RoundedSwitchListTile(
                 title: Text(localizations.timeBasedWallpaper),
-                secondary: Icon(Icons.access_time),
+                secondary: Icon(CupertinoIcons.clock),
                 value: settings.timeBasedWallpaperEnabled,
                 onChanged: (value) => settings.setTimeBasedWallpaperEnabled(value),
               );
@@ -80,12 +81,12 @@ class WallpaperPanelPage extends StatelessWidget {
                 return Column(
                   children: [
                     FocusableSettingsTile(
-                      leading: Icon(Icons.gradient),
+                      leading: Icon(CupertinoIcons.color_filter),
                       title: Text(localizations.gradient, style: Theme.of(context).textTheme.bodyMedium),
                       onPressed: () => Navigator.of(context).pushNamed(GradientPanelPage.routeName),
                     ),
                     FocusableSettingsTile(
-                      leading: Icon(Icons.insert_drive_file_outlined),
+                      leading: Icon(CupertinoIcons.doc),
                       title: Text(localizations.picture, style: Theme.of(context).textTheme.bodyMedium),
                       onPressed: () => _pickWallpaper(context, (s) => s.pickWallpaper(), localizations),
                     ),
@@ -107,7 +108,7 @@ class WallpaperPanelPage extends StatelessWidget {
           duration: Duration(seconds: 8),
           content: Row(
             children: [
-              Icon(Icons.error_outline, color: Colors.red),
+              Icon(CupertinoIcons.exclamationmark_circle, color: Colors.red),
               SizedBox(width: 8),
               Text(localizations.dialogTextNoFileExplorer)
             ],

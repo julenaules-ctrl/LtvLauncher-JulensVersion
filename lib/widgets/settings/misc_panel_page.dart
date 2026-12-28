@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2024 LeanBitLab
@@ -81,7 +82,7 @@ class MiscPanelPage extends StatelessWidget {
                 value: settingsService.appSelectorTransitionAnimationEnabled,
                 onChanged: (value) => settingsService.setAppSelectorTransitionAnimationEnabled(value),
                 title: Text(localizations.appSelectorTransitionAnimation, style: Theme.of(context).textTheme.bodyMedium),
-                secondary: const Icon(Icons.animation),
+                secondary: const Icon(CupertinoIcons.wand_stars),
               ),
               RoundedSwitchListTile(
                 value: settingsService.autoAddNewApps,

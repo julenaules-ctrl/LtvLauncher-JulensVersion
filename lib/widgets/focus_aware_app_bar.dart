@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flauncher/liquid/liquid_glass.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flauncher/widgets/settings/inputs_panel.dart';
@@ -113,7 +114,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
             children: [
               // Settings button (moved to left side)
               _FocusableIconButton(
-                icon: Icons.settings_outlined,
+                icon: CupertinoIcons.gear_alt,
                 focusNode: _settingsFocusNode,
                 onPressed: () => SettingsPanel.show(context),
               ),
@@ -128,7 +129,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
                             children: [
                               const SizedBox(width: 16),
                               _FocusableIconButton(
-                                icon: Icons.tv_outlined,
+                                icon: CupertinoIcons.tv,
                                 focusNode: _inputsFocusNode,
                                 onPressed: () {
                                   // Pick up inputs hidden or renamed in Android Settings since launch.
@@ -167,7 +168,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
                               children: [
                                 const SizedBox(width: 16),
                                 _FocusableIconButton(
-                                  icon: count > 0 ? Icons.notifications_active_outlined : Icons.notifications_outlined,
+                                  icon: count > 0 ? CupertinoIcons.bell_fill : CupertinoIcons.bell,
                                   focusNode: _notificationsFocusNode,
                                   badgeCount: count,
                                   onPressed: () => showDialog(

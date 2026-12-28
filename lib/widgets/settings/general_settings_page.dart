@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2024 LeanBitLab
@@ -44,27 +45,27 @@ class GeneralSettingsPage extends StatelessWidget {
               children: [
                 FocusableSettingsTile(
                   autofocus: true,
-                  leading: const Icon(Icons.language),
+                  leading: const Icon(CupertinoIcons.globe),
                   title: Text(localizations.appLanguage, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(AppLanguagePage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.date_range),
+                  leading: const Icon(CupertinoIcons.calendar),
                   title: Text(localizations.dateAndTimeFormat, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(DateTimeFormatPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.arrow_back),
+                  leading: const Icon(CupertinoIcons.chevron_back),
                   title: Text(localizations.backButtonAction, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(BackButtonActionPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.data_usage),
+                  leading: const Icon(CupertinoIcons.chart_pie),
                   title: Text(localizations.dataUsagePeriod, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(DataUsagePeriodPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.settings_backup_restore),
+                  leading: const Icon(CupertinoIcons.arrow_counterclockwise),
                   title: Text(localizations.backupAndRestore, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(BackupRestorePage.routeName),
                 ),

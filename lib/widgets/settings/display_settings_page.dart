@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2024 LeanBitLab
@@ -52,7 +53,7 @@ class DisplaySettingsPage extends StatelessWidget {
                   onPressed: () => Navigator.of(context).pushNamed(ScreensaverClockStylePage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.animation),
+                  leading: const Icon(CupertinoIcons.wand_stars),
                   title: Text(localizations.screensaverAnimation, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(ScreensaverAnimationPage.routeName),
                 ),

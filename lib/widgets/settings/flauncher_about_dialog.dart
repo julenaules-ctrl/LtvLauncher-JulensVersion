@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2024 LeanBitLab
@@ -136,7 +137,7 @@ class LTvLauncherAboutDialog extends StatelessWidget {
 
               // Official Website
               _AboutButton(
-                icon: Icons.language,
+                icon: CupertinoIcons.globe,
                 iconColor: const Color(0xFF7C4DFF),
                 label: "Website",
                 accentColor: accentColor,
@@ -209,7 +210,7 @@ class LTvLauncherAboutDialog extends StatelessWidget {
 
               // YouTube
               _AboutButton(
-                icon: Icons.play_circle_outline,
+                icon: CupertinoIcons.play_circle,
                 iconColor: const Color(0xFFFF0000),
                 label: "YouTube (@LeanBitLab)",
                 accentColor: accentColor,

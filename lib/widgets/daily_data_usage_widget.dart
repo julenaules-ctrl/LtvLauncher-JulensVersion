@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flauncher/providers/network_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,7 @@ class DailyDataUsageWidget extends StatelessWidget {
       builder: (context, networkService, settingsService, _) {
         if (!networkService.hasUsageStatsPermission) {
           return TextButton.icon(
-             icon: const Icon(Icons.data_usage, size: 20),
+             icon: const Icon(CupertinoIcons.chart_pie, size: 20),
              label: const Text("Grant Usage Permission"),
              onPressed: () => networkService.requestPermission(),
           );

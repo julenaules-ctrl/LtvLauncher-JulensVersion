@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2021  Étienne Fesser
@@ -45,7 +46,7 @@ class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
   final Set<int> _visitedTabs = {0};
 
   final List<_TabData> _tabs = [
-    _TabData(0, Icons.tv, (l) => l.tvApplications),
+    _TabData(0, CupertinoIcons.tv, (l) => l.tvApplications),
     _TabData(1, Icons.android, (l) => l.nonTvApplications),
     _TabData(2, Icons.star, (l) => l.favoriteApps),
     _TabData(3, Icons.visibility_off_outlined, (l) => l.hiddenApplications),

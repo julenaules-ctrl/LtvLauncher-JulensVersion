@@ -19,6 +19,8 @@ class CristalPrefs extends ChangeNotifier {
   static const _tints = [0, 0xFF0A84FF, 0xFFBF5AF2, 0xFFFF375F, 0xFF30D158, 0xFFFF9F0A];
   int tint = 0, festive = 0; // festive: fiesta elegida en ajustes
   int? preview;
+  Rect clockRect = Rect.zero; // donde esta el reloj grande
+  Color get tintRaw => Color(_tints[tint]);
   Color? get tintColor => tint == 0 ? null : Color(_tints[tint]).withAlpha(55);
   bool enabled(int i) => _store?.getBool('cristal_fest_on_$i') ?? true;
   int shift(int i, bool end) => _store?.getInt('cristal_fest_${end ? 'e' : 's'}_$i') ?? 0;

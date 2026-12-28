@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2021  Étienne Fesser
@@ -53,42 +54,42 @@ class SettingsPanelPage extends StatelessWidget {
               children: [
                 FocusableSettingsTile(
                   autofocus: true,
-                  leading: const Icon(Icons.apps),
+                  leading: const Icon(CupertinoIcons.square_grid_2x2),
                   title: Text(localizations.applications, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(ApplicationsPanelPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.aspect_ratio),
+                  leading: const Icon(CupertinoIcons.crop),
                   title: Text('Pantalla y reloj', style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(CristalPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.auto_awesome_mosaic_outlined),
+                  leading: const Icon(CupertinoIcons.rectangle_3_offgrid),
                   title: Text(localizations.interface, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(InterfaceSettingsPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.tv),
+                  leading: const Icon(CupertinoIcons.tv),
                   title: Text(localizations.displayAndScreensaver, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(DisplaySettingsPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.notifications_active_outlined),
+                  leading: const Icon(CupertinoIcons.bell_fill),
                   title: Text(localizations.notifications, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(NotificationsSettingsPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.settings_suggest_outlined),
+                  leading: const Icon(CupertinoIcons.slider_horizontal_3),
                   title: Text(localizations.system, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(GeneralSettingsPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.accessibility_new),
+                  leading: const Icon(CupertinoIcons.person_crop_circle),
                   title: Text(localizations.accessibility, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => Navigator.of(context).pushNamed(AccessibilityPage.routeName),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.favorite_rounded),
+                  leading: const Icon(CupertinoIcons.heart_fill),
                   title: Text("Support & Donate", style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => showDialog(
                     context: context,
@@ -97,17 +98,17 @@ class SettingsPanelPage extends StatelessWidget {
                 ),
                 const Divider(),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.system_update),
+                  leading: const Icon(CupertinoIcons.arrow_down_circle),
                   title: Text('Buscar actualizaciones', style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => checkForUpdate(context, manual: true),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.settings_outlined),
+                  leading: const Icon(CupertinoIcons.gear_alt),
                   title: Text(localizations.systemSettings, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => context.read<AppsService>().openSettings(),
                 ),
                 FocusableSettingsTile(
-                  leading: const Icon(Icons.info_outline),
+                  leading: const Icon(CupertinoIcons.info_circle),
                   title: Text(localizations.aboutFlauncher, style: Theme.of(context).textTheme.bodyMedium),
                   onPressed: () => showDialog(
                     context: context,

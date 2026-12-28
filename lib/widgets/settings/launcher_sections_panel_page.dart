@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2021  Étienne Fesser
@@ -116,7 +117,7 @@ class _LauncherSectionsPanelPageState extends State<LauncherSectionsPanelPage> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline, size: 20, color: Colors.white70),
+                const Icon(CupertinoIcons.info_circle, size: 20, color: Colors.white70),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

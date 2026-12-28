@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2026 LeanBitLab
@@ -86,7 +87,7 @@ class BlockedNotificationsPage extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.notifications_active_outlined, color: Colors.green, size: 28),
+                            const Icon(CupertinoIcons.bell_fill, color: Colors.green, size: 28),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(

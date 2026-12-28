@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2024 Oscar Rojas
@@ -66,7 +67,7 @@ class StatusBarPanelPage extends StatelessWidget {
                   value: settingsService.showDataWidgetInStatusBar,
                   onChanged: (value) => settingsService.setShowDataWidgetInStatusBar(value),
                   title: Text(localizations.dataUsage),
-                  secondary: Icon(Icons.data_usage)
+                  secondary: Icon(CupertinoIcons.chart_pie)
                 ),
                 RoundedSwitchListTile(
                   value: settingsService.showNetworkIndicatorInStatusBar,
@@ -78,13 +79,13 @@ class StatusBarPanelPage extends StatelessWidget {
                   value: settingsService.showInputsWidgetInStatusBar,
                   onChanged: (value) => settingsService.setShowInputsWidgetInStatusBar(value),
                   title: Text(localizations.inputs),
-                  secondary: Icon(Icons.tv_outlined),
+                  secondary: Icon(CupertinoIcons.tv),
                 ),
                 RoundedSwitchListTile(
                   value: settingsService.showNotificationsWidgetInStatusBar,
                   onChanged: (value) => settingsService.setShowNotificationsWidgetInStatusBar(value),
                   title: Text(localizations.notificationBell),
-                  secondary: Icon(Icons.notifications_outlined),
+                  secondary: Icon(CupertinoIcons.bell),
                 ),
                 if (settingsService.showNotificationsWidgetInStatusBar)
                   RoundedSwitchListTile(
@@ -95,7 +96,7 @@ class StatusBarPanelPage extends StatelessWidget {
                   ),
                 if (settingsService.showDateInStatusBar || settingsService.showTimeInStatusBar)
                   FocusableSettingsTile(
-                    leading: const Icon(Icons.format_size),
+                    leading: const Icon(CupertinoIcons.textformat_size),
                     title: Text(localizations.clockSize),
                     // Same width as the Switch in RoundedSwitchListTile (60dp), so the number sits on the toggles' axis.
                     trailing: SizedBox(
@@ -147,7 +148,7 @@ class StatusBarPanelPage extends StatelessWidget {
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.info_outline, size: 20, color: Colors.white70),
+                                const Icon(CupertinoIcons.info_circle, size: 20, color: Colors.white70),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(

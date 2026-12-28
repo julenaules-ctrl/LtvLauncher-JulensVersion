@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2024 LeanBitLab
@@ -142,7 +143,7 @@ class _ContinueWatchingSettingsPageState extends State<ContinueWatchingSettingsP
                     ),
                   ],
                 ),
-                secondary: const Icon(Icons.play_circle_outline),
+                secondary: const Icon(CupertinoIcons.play_circle),
               ),
               if (settingsService.showContinueWatching) ...[
                 const Padding(

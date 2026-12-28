@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 /*
  * FLauncher
  * Copyright (C) 2026 LeanBitLab
@@ -95,7 +96,7 @@ class _WatchNextInfoPanelState extends State<WatchNextInfoPanel> {
                     color: Colors.white10,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.play_circle_outline, color: Colors.white70, size: 28),
+                  child: const Icon(CupertinoIcons.play_circle, color: Colors.white70, size: 28),
                 ),
               const SizedBox(width: 10),
               Expanded(
