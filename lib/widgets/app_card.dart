@@ -21,6 +21,7 @@ import 'dart:async';
 import 'package:flauncher/widgets/card_focus_style.dart';
 import 'package:flauncher/actions.dart';
 import 'package:flauncher/app_image_type.dart';
+import 'package:flauncher/liquid/liquid_glass.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
@@ -215,6 +216,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
                             transform: _scaleTransform(context, themes, constraints.maxWidth),
                             child: Material(
                           borderRadius: borderRadius,
+                          color: Colors.transparent,
                           clipBehavior: Clip.antiAlias,
                           elevation: shouldHighlight ? cardFocusElevation(themes) : 0,
                           shadowColor: (shouldHighlight && themes == 'glow') ? accentColor.withOpacity(0.85) : Colors.black,
@@ -275,14 +277,26 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
                                   focusNode: _focusNode,
                                   autofocus: widget.autofocus,
                                   focusColor: Colors.transparent,
-                                  child: _appImage(),
+                                  child: LiquidGlass(
+                                    radius: borderRadius.topLeft.x,
+                                    bezel: 14,
+                                    strength: 22,
+                                    frost: 0.2,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(6),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular((borderRadius.topLeft.x - 6).clamp(4, 40).toDouble()),
+                                        child: Material(type: MaterialType.transparency, child: _appImage()),
+                                      ),
+                                    ),
+                                  ),
                                   onTap: () => _onPressed(context, LogicalKeyboardKey.enter),
                                   onLongPress: () => _onLongPress(context, LogicalKeyboardKey.enter),
                                   onFocusChange: (focused) {
                                     if (!focused) return;
                                     Scrollable.ensureVisible(
                                       context,
-                                      alignment: 0.5,
+                                      alignment: 0.8,
                                       curve: Curves.easeOutCubic,
                                       duration: const Duration(milliseconds: 150),
                                     );
@@ -295,7 +309,7 @@ class _AppCardState extends State<AppCard> with TickerProviderStateMixin {
                                 child: AnimatedContainer(
                                   duration: appSelectorTransitionAnimationEnabled ? const Duration(milliseconds: 200) : Duration.zero,
                                   curve: Curves.easeInOut,
-                                  color: Colors.black.withOpacity(shouldHighlight ? 0 : 0.10),
+                                  color: Colors.black.withOpacity(0),
                                 ),
                               ),
                               Selector<SettingsService, (bool, String)>(

@@ -19,6 +19,7 @@
 
 import 'package:flauncher/actions.dart';
 import 'package:flauncher/custom_traversal_policy.dart';
+import 'package:flauncher/liquid/depth_wallpaper.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
@@ -98,7 +99,7 @@ class _FLauncherState extends State<FLauncher> {
                                     physics: const ClampingScrollPhysics(),
                                     // Inset inside the list, not around it: the list clips at its
                                     // edge and would cut the focused tile's shadow.
-                                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                                    padding: EdgeInsets.fromLTRB(16, MediaQuery.sizeOf(context).height * 0.45, 16, 16),
                                     cacheExtent: 400,
                                     children: _sections(
                                         appsService.launcherSections,
@@ -193,42 +194,10 @@ class _FLauncherState extends State<FLauncher> {
     return children;
   }
 
-  Widget _wallpaper(BuildContext context, WallpaperService wallpaperService) {
-    Widget background;
-    if (wallpaperService.wallpaper != null) {
-      final physicalSize = MediaQuery.sizeOf(context);
-      background = Image(
-        image: wallpaperService.wallpaper!,
+  Widget _wallpaper(BuildContext context, WallpaperService wallpaperService) => DepthWallpaper(
         key: Key("background_${wallpaperService.version}"),
-        fit: BoxFit.cover,
-        height: physicalSize.height,
-        width: physicalSize.width
+        custom: wallpaperService.wallpaper,
       );
-    }
-    else {
-      background = Container(key: const Key("background"), decoration: BoxDecoration(gradient: wallpaperService.gradient.gradient));
-    }
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        background,
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withOpacity(0.35),
-                Colors.black.withOpacity(0.15),
-                Colors.black.withOpacity(0.45),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _emptyState(BuildContext context) {
     AppLocalizations localizations = AppLocalizations.of(context)!;

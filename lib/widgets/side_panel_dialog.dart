@@ -1,3 +1,4 @@
+import 'package:flauncher/liquid/liquid_glass.dart';
 import 'package:flauncher/actions.dart';
 import 'package:flutter/material.dart';
 
@@ -22,13 +23,17 @@ class SidePanelDialog extends StatelessWidget {
     return Align(
       alignment: isRightSide ? Alignment.centerRight : Alignment.centerLeft,
       child: Material(
-        color: const Color(0xFF0F0F0F),
+        color: Colors.transparent,
         elevation: 24,
         shadowColor: Colors.black,
         borderRadius: borderRadius,
-        child: Container(
+        child: LiquidGlass(
+          radius: 24,
+          frost: 1,
+          child: Container(
           width: width,
           decoration: BoxDecoration(
+            color: const Color(0x99000000),
             borderRadius: borderRadius,
             border: Border.all(
               color: Colors.white.withOpacity(0.08),
@@ -39,6 +44,7 @@ class SidePanelDialog extends StatelessWidget {
           child: Actions(
             actions: { BackIntent: BackAction(context) },
             child: child,
+          ),
           ),
         ),
       ),

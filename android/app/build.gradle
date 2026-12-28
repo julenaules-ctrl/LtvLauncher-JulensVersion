@@ -63,7 +63,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.leanbitlab.ltvL"
+        applicationId "es.casero.cristal"
         compileSdk 35
         minSdk 21
         targetSdk 35

@@ -1,3 +1,4 @@
+import 'package:flauncher/liquid/liquid_glass.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flauncher/widgets/settings/inputs_panel.dart';
 import 'package:flauncher/widgets/settings/notifications_panel.dart';
@@ -272,16 +273,12 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
                         constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.45),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Container(
+                          child: LiquidGlass(
+                        radius: 20,
+                        bezel: 12,
+                        strength: 16,
+                        child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.3),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.12),
-                            width: 1,
-                          ),
-                        ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -304,6 +301,7 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
                                 textStyle: textStyle.copyWith(fontWeight: FontWeight.bold),
                               ),
                           ],
+                        ),
                         ),
                         ),
                         ),
