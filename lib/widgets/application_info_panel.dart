@@ -108,17 +108,42 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel>
             ),
             const Divider(),
             Expanded(
+              child: TextButtonTheme(
+              data: TextButtonThemeData(
+                style: ButtonStyle(
+                  alignment: Alignment.centerLeft,
+                  padding: const MaterialStatePropertyAll(EdgeInsets.symmetric(horizontal: 14, vertical: 14)),
+                  shape: MaterialStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                  overlayColor: const MaterialStatePropertyAll(Colors.transparent),
+                  backgroundColor: MaterialStateProperty.resolveWith((s) => s.contains(MaterialState.focused) ? Colors.white : Colors.transparent),
+                  foregroundColor: MaterialStateProperty.resolveWith((s) => s.contains(MaterialState.focused) ? Colors.black : Colors.white),
+                ),
+              ),
               child: SingleChildScrollView(
                 child: Column(
                  children: [
-                   // Add to Category button (First as requested)
                    TextButton(
                      autofocus: true,
                      child: Row(
                        children: [
+                         const Icon(Icons.open_in_new),
+                         Container(width: 8),
+                         Text(localizations.open),
+                       ],
+                     ),
+                     onPressed: () async {
+                       await context.read<AppsService>().launchApp(widget.application);
+                       Navigator.of(context).pop(ApplicationInfoPanelResult.none);
+                     },
+                   ),
+                   // Add to Category button (First as requested)
+                   TextButton(
+                     
+                     child: Row(
+                       children: [
                          const Icon(Icons.add_box_outlined),
                          Container(width: 8),
-                         Text(localizations.withEllipsisAddTo, style: Theme.of(context).textTheme.bodyMedium),
+                         Text(localizations.withEllipsisAddTo),
                        ],
                      ),
                      onPressed: () async {
@@ -136,24 +161,12 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel>
                          children: [
                            const Icon(Icons.open_with),
                            Container(width: 8),
-                           Text(localizations.reorder, style: Theme.of(context).textTheme.bodyMedium),
+                           Text(localizations.reorder),
                          ],
                        ),
                        onPressed: () => Navigator.of(context).pop(ApplicationInfoPanelResult.reorderApp),
                      ),
-                   TextButton(
-                     child: Row(
-                       children: [
-                         const Icon(Icons.open_in_new),
-                         Container(width: 8),
-                         Text(localizations.open, style: Theme.of(context).textTheme.bodyMedium),
-                       ],
-                     ),
-                     onPressed: () async {
-                       await context.read<AppsService>().launchApp(widget.application);
-                       Navigator.of(context).pop(ApplicationInfoPanelResult.none);
-                     },
-                   ),
+                   
                    // Favorites toggle button
                    Builder(
                      builder: (context) {
@@ -166,8 +179,7 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel>
                              Container(width: 8),
                              Flexible(
                                child: Text(
-                                 isInFavorites ? 'Remove from Fav' : 'Add to Fav',
-                                 style: Theme.of(context).textTheme.bodyMedium,
+                                 isInFavorites ? 'Quitar de favoritos' : 'Añadir a favoritos',
                                  overflow: TextOverflow.ellipsis,
                                ),
                              ),
@@ -185,7 +197,7 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel>
                        children: [
                          Icon(widget.application.hidden ? Icons.visibility : Icons.visibility_off_outlined),
                          Container(width: 8),
-                         Text(widget.application.hidden ? localizations.show : localizations.hide, style: Theme.of(context).textTheme.bodyMedium),
+                         Text(widget.application.hidden ? localizations.show : localizations.hide),
                        ],
                      ),
                      onPressed: () async {
@@ -206,7 +218,6 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel>
                            Flexible(
                              child: Text(
                                localizations.removeFrom(widget.category?.name ?? ''),
-                               style: Theme.of(context).textTheme.bodyMedium,
                                maxLines: 2,
                                overflow: TextOverflow.ellipsis,
                              ),
@@ -234,7 +245,7 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel>
                                children: [
                                  const Icon(Icons.image_search),
                                  Container(width: 8),
-                                 Text('Set Custom Banner', style: Theme.of(context).textTheme.bodyMedium),
+                                 Text('Cambiar imagen'),
                                ],
                              ),
                              onPressed: () async {
@@ -273,7 +284,7 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel>
                                  children: [
                                    const Icon(Icons.hide_image_outlined),
                                    Container(width: 8),
-                                   Text('Clear Custom Banner', style: Theme.of(context).textTheme.bodyMedium),
+                                   Text('Quitar imagen'),
                                  ],
                                ),
                                onPressed: () async {
@@ -304,7 +315,7 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel>
                        children: [
                          const Icon(Icons.info_outlined),
                          Container(width: 8),
-                         Text(localizations.appInfo, style: Theme.of(context).textTheme.bodyMedium),
+                         Text(localizations.appInfo),
                        ],
                      ),
                      onPressed: () => context.read<AppsService>().openAppInfo(widget.application),
@@ -314,7 +325,7 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel>
                        children: [
                          const Icon(Icons.delete_outlined),
                          Container(width: 8),
-                         Text(localizations.uninstall, style: Theme.of(context).textTheme.bodyMedium),
+                         Text(localizations.uninstall),
                        ],
                      ),
                      onPressed: () async {
@@ -324,7 +335,7 @@ class _ApplicationInfoPanelState extends State<ApplicationInfoPanel>
                    )
                  ]
                 )
-              )
+              ))
             )
           ]
         )

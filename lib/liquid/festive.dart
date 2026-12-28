@@ -5,7 +5,52 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'cristal_prefs.dart';
 
-const festiveNames = ['Navidad', 'Nochebuena', 'Nochevieja', 'Año Nuevo', 'San Valentin', 'Carnaval', 'Halloween'];
+const festiveNames = ['Navidad', 'Nochebuena', 'Nochevieja', 'Año Nuevo', 'San Valentin', 'Carnaval', 'Halloween', 'Reyes Magos', 'Dia de la Paz', 'Fallas', 'Dia del Padre', 'Primavera', 'Semana Santa', 'Santa Faz', 'Dia de la Tierra', 'Dia del Libro', 'Star Wars', 'Dia de la Madre', 'Hogueras', 'Nit de Sant Joan', 'La Crema', 'Verano', 'Virgen del Carmen', 'Virgen del Remedio', 'Misteri d Elx', 'Tomatina', 'Vuelta al cole', 'Dia del Programador', '9 d Octubre', 'Moros y Cristianos', 'Hispanidad', 'Todos los Santos', 'Black Friday', 'Constitucion', 'Santos Inocentes'];
+
+const _extra = [
+  ['1.5', '1.6', '¿Carbón? Algo habrás hecho...', '👑🐫🎁⭐', '2'],
+  ['1.30', '1.30', 'Paz y amor (y el mando para mi)', '🕊🌿🤍', '1'],
+  ['3.15', '3.19', '¡Bones Falles! Ojo con los petardos', '🔥🎆💥🧨', '1'],
+  ['3.19', '3.19', 'Papá, hoy eliges tú la peli. Hoy.', '👔🏆☕', '0'],
+  ['3.20', '3.22', 'La primavera la sangre altera... y la alergia', '🌸🌼🦋🐝', '0'],
+  ['P-7', 'P0', 'Feliz Semana Santa y feliz mona', '🐣🥚🌿🍫', '0'],
+  ['P+11', 'P+11', 'A la Peregrina: caña, rollito y a andar', '🥾🍩🥖🌿', '2'],
+  ['4.22', '4.22', 'Solo hay un planeta. Apaga la luz, crack', '🌍🌱🍃', '0'],
+  ['4.23', '4.23', 'Lee un libro. La tele no se va a ofender', '📚🌹📖', '0'],
+  ['5.4', '5.4', 'Que la Fuerza te acompañe al sofá', '🚀⭐🌌✨', '2'],
+  ['W5.7.1', 'W5.7.1', 'Llama a tu madre antes de darle al play', '💐🌷💖', '1'],
+  ['6.20', '6.22', '¡Fogueres! Que arda Alicante (con control)', '🔥🎇🎶🥁', '1'],
+  ['6.23', '6.23', 'Salta las olas y pide tres deseos', '🌊🌙🔥✨', '1'],
+  ['6.24', '6.24', '¡Banyà! Toca mojarse con los bomberos', '🚒💦🔥', '0'],
+  ['7.1', '7.15', 'Modo verano: ventilador y horchata', '🌞🍉🍦🌴', '2'],
+  ['7.16', '7.16', 'Buena mar, marineros de sofá', '⚓⛵🐟🌊', '2'],
+  ['8.5', '8.5', 'Felices fiestas, Alicante', '💐🔔🌼', '0'],
+  ['8.14', '8.15', 'Elche está de Misteri', '🌴🔔✨', '0'],
+  ['W8.3.4', 'W8.3.4', 'Hoy se tira tomate, no el mando', '🍅💦', '0'],
+  ['9.7', '9.12', 'Se acabó lo bueno. Ánimo, campeón', '🎒📏📓🍎', '0'],
+  ['9.13', '9.13', 'Funciona y no sabes por qué. No lo toques', '💻☕🐛', '0'],
+  ['10.9', '10.9', '¡Visca la mocadorà!', '🌹🍬🎉', '0'],
+  ['10.11', '10.15', '¡Al desembarco! Pólvora y fiesta en El Campello', '⚔🛡🌙⛵', '2'],
+  ['10.12', '10.12', 'Feliz 12 de octubre: puente y manta', '🌍⛵✨', '2'],
+  ['11.1', '11.1', 'Huesos de santo para los vivos', '🕯🌼🍂', '0'],
+  ['W11.4.4', 'W11.4.4', 'Tu cartera te ha pedido que no mires', '🛍💸🏷', '0'],
+  ['12.6', '12.6', 'Puente sagrado: derecho a no hacer nada', '📜🛋😴', '0'],
+  ['12.28', '12.28', 'Tienes un monigote en la espalda. ¿Picaste?', '🤡🃏😜', '2'],
+];
+const _messages = ['Feliz Navidad. El turrón duro es bajo tu responsabilidad', 'Feliz Nochebuena: sonríe cuando pregunten por tu pareja', 'Feliz salida: 12 uvas, sin atragantarse', 'Año nuevo, mismo sofá. ¡Felicidades!', 'Suerte con tu San Valentín (la vas a necesitar)', 'Disfruta Carnaval, que nadie te reconozca', 'Feliz Halloween. No mires detrás de ti'];
+
+DateTime _date(String c, int y) {
+  if (c.startsWith('P')) {
+    final e = _easter(y);
+    return DateTime(y, e.month, e.day + int.parse(c.substring(1)));
+  }
+  final n = c.replaceAll('W', '').split('.').map(int.parse).toList();
+  if (!c.startsWith('W')) return DateTime(y, n[0], n[1]);
+  // n-esimo dia de la semana del mes (Black Friday: jueves + 1)
+  final first = DateTime(y, n[0], 1);
+  final day = 1 + (n[1] - first.weekday) % 7 + 7 * (n[2] - 1);
+  return DateTime(y, n[0], n[0] == 11 ? day + 1 : day);
+}
 
 DateTime _easter(int y) {
   final a = y % 19, b = y ~/ 100, c = y % 100;
@@ -17,7 +62,9 @@ DateTime _easter(int y) {
 
 List<DateTime> festiveRange(int i, int y) {
   final e = _easter(y);
-  final r = [
+  final r = i >= 7
+      ? [_date(_extra[i - 7][0], y), _date(_extra[i - 7][1], y)]
+      : [
     [DateTime(y, 12, 8), DateTime(y, 12, 30)],
     [DateTime(y, 12, 24), DateTime(y, 12, 24)],
     [DateTime(y, 12, 31), DateTime(y, 12, 31)],
@@ -38,15 +85,21 @@ int? activeFestive() {
   if (p.preview != null) return p.preview;
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
-  // Primero los dias concretos, para que ganen a la Navidad.
-  for (final i in const [1, 2, 3, 4, 5, 6, 0]) {
+  // Si coinciden varias, gana la que dura menos.
+  int? best;
+  var length = 999;
+  for (var i = 0; i < festiveNames.length; i++) {
     if (!p.enabled(i)) continue;
     for (final y in [today.year - 1, today.year, today.year + 1]) {
       final r = festiveRange(i, y);
-      if (!today.isBefore(r[0]) && !today.isAfter(r[1])) return i;
+      final d = r[1].difference(r[0]).inDays;
+      if (!today.isBefore(r[0]) && !today.isAfter(r[1]) && d < length) {
+        best = i;
+        length = d;
+      }
     }
   }
-  return null;
+  return best;
 }
 
 bool get snowing => const [0, 1].contains(activeFestive());
@@ -135,8 +188,54 @@ class _Particles extends CustomPainter {
     }
   }
 
+  void _emoji(Canvas c, String s, Offset o, double size, [double angle = 0]) {
+    final tp = TextPainter(text: TextSpan(text: s, style: TextStyle(fontSize: size)), textDirection: TextDirection.ltr)..layout();
+    c.save();
+    c.translate(o.dx, o.dy);
+    c.rotate(angle);
+    tp.paint(c, Offset(-tp.width / 2, -tp.height / 2));
+    c.restore();
+  }
+
+  void _generic(Canvas c, Size s) {
+    final e = _extra[f - 7];
+    final icons = e[3].runes.map(String.fromCharCode).toList();
+    final motion = e[4];
+    final rnd = Random(f);
+    for (var i = 0; i < 16; i++) {
+      final p = (rnd.nextDouble() + t.value * (1 + rnd.nextInt(2))) % 1;
+      final lane = rnd.nextDouble();
+      final sway = sin(p * 12 + i) * 18;
+      final o = motion == '2'
+          ? Offset(p * (s.width + 80) - 40, lane * s.height * .85 + sway)
+          : Offset(lane * s.width + sway, (motion == '1' ? 1 - p : p) * (s.height + 60) - 30);
+      _emoji(c, icons[i % icons.length], o, 14 + rnd.nextDouble() * 12, sin(p * 9 + i) * .35);
+    }
+    // Protagonista con halo, abajo a la derecha.
+    final o = Offset(s.width - 70, s.height - 78 + sin(t.value * 2 * pi * 8) * 7);
+    c.drawCircle(o, 52, Paint()..color = const Color(0x55FFFFFF)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 22));
+    _emoji(c, icons.first, o, 58, sin(t.value * 2 * pi * 6) * .12);
+  }
+
+  void _message(Canvas c, Size s) {
+    final tp = TextPainter(
+      text: TextSpan(text: f < 7 ? _messages[f] : _extra[f - 7][2], style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFFFFFFF))),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: s.width * .7);
+    final center = Offset(s.width / 2, s.height - 30 + sin(t.value * 2 * pi * 6) * 3);
+    final pill = RRect.fromRectAndRadius(Rect.fromCenter(center: center, width: tp.width + 36, height: tp.height + 16), const Radius.circular(30));
+    c.drawRRect(pill, _fill(0x88101018));
+    c.drawRRect(pill, Paint()..style = PaintingStyle.stroke..color = const Color(0x77FFFFFF));
+    tp.paint(c, center - Offset(tp.width / 2, tp.height / 2));
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
+    f < 7 ? _special(canvas, size) : _generic(canvas, size);
+    _message(canvas, size);
+  }
+
+  void _special(Canvas canvas, Size size) {
     final w = size.width, h = size.height, secs = t.value * 24;
     final clock = CristalPrefs.instance.bigClock ? CristalPrefs.instance.clockRect : Rect.zero;
     final now = DateTime.now();

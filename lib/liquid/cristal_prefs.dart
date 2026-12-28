@@ -33,6 +33,7 @@ class CristalPrefs extends ChangeNotifier {
 
   void select(int i) {
     festive = i;
+    if (preview != null) preview = i;
     notifyListeners();
   }
 
