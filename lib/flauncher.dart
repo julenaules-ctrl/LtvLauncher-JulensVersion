@@ -22,6 +22,7 @@ import 'package:flauncher/actions.dart';
 import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/liquid/depth_wallpaper.dart';
 import 'package:flauncher/liquid/updates.dart';
+import 'package:flauncher/liquid/festive.dart';
 import 'dart:async';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
@@ -149,7 +150,8 @@ class _FLauncherState extends State<FLauncher> {
               )
             )
           )
-          )
+          ),
+          const Positioned.fill(child: FestiveOverlay()),
         ]
       )
     ),

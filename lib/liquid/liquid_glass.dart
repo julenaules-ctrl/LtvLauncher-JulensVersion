@@ -2,6 +2,8 @@
  * Cristal - cristal liquido sobre el fondo de pantalla.
  * Basado en LTvLauncher / FLauncher. Licencia GPL-3.0.
  */
+import 'cristal_prefs.dart';
+import 'festive.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -128,11 +130,13 @@ class _RenderLiquid extends RenderProxyBox {
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _config.repaint.addListener(markNeedsPaint);
+    CristalPrefs.instance.addListener(markNeedsPaint);
   }
 
   @override
   void detach() {
     _config.repaint.removeListener(markNeedsPaint);
+    CristalPrefs.instance.removeListener(markNeedsPaint);
     super.detach();
   }
 
@@ -169,6 +173,18 @@ class _RenderLiquid extends RenderProxyBox {
             ..style = PaintingStyle.stroke
             ..color = const Color(0x80FFFFFF));
     }
+    final tint = CristalPrefs.instance.tintColor;
+    if (tint != null) canvas.drawRRect(rrect, Paint()..color = tint);
     super.paint(context, offset);
+    if (snowing && size.width > 60) {
+      // Nieve acumulada sobre la tarjeta.
+      final top = rect.top, l = rect.left + _config.radius * .5, w = size.width - _config.radius;
+      final cap = Path()..moveTo(l, top + 2);
+      for (var i = 0; i < 5; i++) {
+        cap.quadraticBezierTo(l + w * (i + .5) / 5, top - (i.isEven ? 9 : 5), l + w * (i + 1) / 5, top + 1);
+      }
+      cap.quadraticBezierTo(l + w / 2, top + 6, l, top + 2);
+      context.canvas.drawPath(cap, Paint()..color = const Color(0xE6FFFFFF));
+    }
   }
 }

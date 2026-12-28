@@ -15,6 +15,43 @@ class CristalPrefs extends ChangeNotifier {
   bool bigClock = true;
   int clockSize = 1; // 0 pequeno, 1 mediano, 2 grande
 
+  static const tintNames = ['neutro', 'azul', 'morado', 'rosa', 'verde', 'naranja'];
+  static const _tints = [0, 0xFF0A84FF, 0xFFBF5AF2, 0xFFFF375F, 0xFF30D158, 0xFFFF9F0A];
+  int tint = 0, festive = 0; // festive: fiesta elegida en ajustes
+  int? preview;
+  Color? get tintColor => tint == 0 ? null : Color(_tints[tint]).withAlpha(55);
+  bool enabled(int i) => _store?.getBool('cristal_fest_on_$i') ?? true;
+  int shift(int i, bool end) => _store?.getInt('cristal_fest_${end ? 'e' : 's'}_$i') ?? 0;
+
+  void setTint(int v) {
+    tint = v;
+    _store?.setInt('cristal_tint', v);
+    tint = store.getInt('cristal_tint') ?? 0;
+    notifyListeners();
+  }
+
+  void select(int i) {
+    festive = i;
+    notifyListeners();
+  }
+
+  void showPreview(int? i) {
+    preview = i;
+    notifyListeners();
+  }
+
+  void toggle(int i) {
+    _store?.setBool('cristal_fest_on_$i', !enabled(i));
+    notifyListeners();
+  }
+
+  /// Desplaza inicio o fin entre -15 y +15 dias.
+  void move(int i, bool end) {
+    final v = shift(i, end);
+    _store?.setInt('cristal_fest_${end ? 'e' : 's'}_$i', v >= 15 ? -15 : v + 1);
+    notifyListeners();
+  }
+
   Future<void> load() async {
     final store = _store = await SharedPreferences.getInstance();
     marginX = store.getInt('cristal_margin_x') ?? 3;

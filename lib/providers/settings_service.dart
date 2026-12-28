@@ -247,7 +247,7 @@ class SettingsService extends ChangeNotifier {
     _hideHighlightOutlineOnHomescreen = _sharedPreferences.getBool(_hideHighlightOutlineOnHomescreenKey) ?? false;
     _appSelectorTransitionAnimationEnabled = _sharedPreferences.getBool(_appSelectorTransitionAnimationEnabledKey) ?? true;
     _showDateInStatusBar = _sharedPreferences.getBool(_showDateInStatusBarKey) ?? true;
-    _showTimeInStatusBar = _sharedPreferences.getBool(_showTimeInStatusBarKey) ?? true;
+    _showTimeInStatusBar = _sharedPreferences.getBool(_showTimeInStatusBarKey) ?? false;
     // Clamp: an imported backup can hold any int.
     _statusBarClockSize = (_sharedPreferences.getInt(_statusBarClockSizeKey) ?? minClockSize).clamp(minClockSize, maxClockSize);
     _gradientUuid = _sharedPreferences.getString(_gradientUuidKey);
